@@ -9,7 +9,7 @@ name: live
 
 on:
   schedule:
-    - cron: "43 5 * * *" # after the 03:17 nightly ci run
+    - cron: "43 5 * * *" # early morning, after nightly npm propagation
   workflow_dispatch:
 
 concurrency:

@@ -224,15 +224,15 @@ npm run serve:docs          # http://<lan-ip>:8128
 npm run serve:docs:iphone   # https on :8443 for a real iPhone
 ```
 
-The repo tests run on Playwright in CI (Chromium per push, WebKit
-nightly; the fake camera needs no device) and keep the CDP tools for real
+The repo tests run on Playwright in CI (Chromium per push; WebKit is local
+only; the fake camera needs no device) and keep the CDP tools for real
 phones:
 
 ```sh
 npm test                                   # chromium + webkit + iphone profile
 npm --prefix packages/web run test:ci      # headless chromium + webkit
 npm --prefix packages/web run test:ci:chromium  # what CI runs per push
-npm --prefix packages/web run test:ci:webkit    # Safari engine (nightly)
+npm --prefix packages/web run test:ci:webkit    # Safari engine (local only)
 npm --prefix packages/web run test:webkit  # Safari engine locally
 npm --prefix packages/web run test:iphone  # WebKit + iPhone descriptor only
 npm --prefix packages/web run test:phone   # Android over adb (real camera)

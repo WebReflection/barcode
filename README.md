@@ -283,30 +283,31 @@ exposes it, otherwise the CPU fallback runs (slower, same results).
 | engine | CPU fallback | WebGPU binarizer | gated |
 | --- | --- | --- | --- |
 | Chromium (Chrome / Edge / Android WebView) | **119+** | 119+ (WebGPU landed in 113) | every push (desktop Chromium) |
-| Safari / iOS | **17.4+** | **26+** | nightly WebKit (CPU path only) + manual device |
+| Safari / iOS | **17.4+** | **26+** | manual WebKit (CPU path only) + manual device |
 | Firefox | **121+** | 141+ | not gated |
 
 `Promise.withResolvers` sets the Chrome 119 / Safari 17.4 / Firefox 121
 floor; `OffscreenCanvas` in workers (16.4) and WebAssembly SIMD (16.4) are
 older. Playwright's WebKit reports the Safari engine but has no WebGPU, so
-the nightly WebKit job gates the **CPU fallback**, not the Safari 26 WebGPU
-path; that one is validated on a real device in the release checklist.
+running the WebKit suite manually gates the **CPU fallback**, not the Safari
+26 WebGPU path; that one is validated on a real device in the release
+checklist.
 
 ## Gates
 
 CI runs the page suites with Playwright (the fake-camera mock needs no
 physical device). Per push/PR the gate is **Chromium + payload budgets +
-the decoder fuzz gate** (a couple of minutes); WebKit/Safari-engine runs
-nightly and on manual dispatch (same suites; the fake-camera suite is
-skipped because Playwright WebKit has no fake media device). A native
-`cargo test --workspace --locked` job (plus
+the decoder fuzz gate** (a couple of minutes). WebKit/Safari-engine is not
+part of CI and can be run locally with the same suites (the fake-camera
+suite is skipped because Playwright WebKit has no fake media device). A
+native `cargo test --workspace --locked` job (plus
 `cargo check --workspace --examples --locked`) runs alongside it.
 
 ```sh
 npm test                          # chromium + webkit + iphone profile
 npm run test:ci                   # headless chromium + webkit
 npm run test:ci:chromium          # what CI runs per push
-npm run test:ci:webkit            # Safari engine (nightly / manual)
+npm run test:ci:webkit            # Safari engine (local only)
 npm run test:budgets              # published dist/ size budgets (after build)
 ```
 
