@@ -259,7 +259,10 @@ impl QrDecoder {
         };
         // The candidate cloud spans the finder's 3-module dark centre
         // along the cluster axis; that is the local scale across the scan.
-        let m_axis = (span / 3.0).clamp(0.5 * m, 2.0 * m);
+        // Avoid `f32::clamp(0.5 * m, 2.0 * m)`: with runtime bounds its
+        // `min <= max` assert formats `{min:?}`/`{max:?}` and drags
+        // `core::num::imp::flt2dec` (~20 KB) into the WASM binary.
+        let m_axis = (span / 3.0).max(0.5 * m).min(2.0 * m);
         let ok = Self::verify_finder_scales(img, &f, dx, dy, m_axis, m);
         if ok {
             Some(f)
