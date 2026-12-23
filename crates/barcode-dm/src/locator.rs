@@ -804,6 +804,18 @@ pub fn locate_binary_budget(map: &BinaryMap, budget: u64) -> Vec<Location> {
     locate_binary_budget_corners(map, budget, usize::MAX)
 }
 
+/// Order candidate corners consistency-first (legs that agree on a legal
+/// spec), leg length second. Shared as a named comparator so both the
+/// reference and fast locators reuse one `slice::sort_by` monomorphization
+/// in the WASM binary.
+fn cmp_corners(a: &Corner, b: &Corner) -> std::cmp::Ordering {
+    let ra = best_spec_ratio(a);
+    let rb = best_spec_ratio(b);
+    ra.partial_cmp(&rb)
+        .unwrap_or(std::cmp::Ordering::Equal)
+        .then((b.hlen + b.vlen).cmp(&(a.hlen + a.vlen)))
+}
+
 /// Reference locate bounded to the `limit` best-ordered corners.
 ///
 /// The sample allowance does not charge a corner's fixed costs (grid
@@ -818,13 +830,7 @@ pub fn locate_binary_budget_corners(map: &BinaryMap, budget: u64, limit: usize) 
     // length lets long UI bands burn the whole allowance before the true
     // corner — one GS1 DataMatrix sat behind 59 corners and needed a 5s
     // budget where consistency-first finds it in ~200ms.
-    corners.sort_by(|a, b| {
-        let ra = best_spec_ratio(a);
-        let rb = best_spec_ratio(b);
-        ra.partial_cmp(&rb)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then((b.hlen + b.vlen).cmp(&(a.hlen + a.vlen)))
-    });
+    corners.sort_by(cmp_corners);
     let mut out: Vec<Location> = Vec::new();
     let mut budget = budget;
     for c in corners.iter().take(limit) {
@@ -1137,13 +1143,7 @@ pub fn locate_binary_fast_budget(map: &BinaryMap, budget: u64) -> Vec<Location> 
     // still agree on the pitch, while junk UI bands only fit some spec at
     // mismatched pitches. (Pure leg-sum order let a 6M-sample UI band
     // starve the true corner sitting 8th.)
-    corners.sort_by(|a, b| {
-        let ra = best_spec_ratio(a);
-        let rb = best_spec_ratio(b);
-        ra.partial_cmp(&rb)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then((b.hlen + b.vlen).cmp(&(a.hlen + a.vlen)))
-    });
+    corners.sort_by(cmp_corners);
     let mut budget = budget;
     // Per-corner cap: no single junk corner (long-legged UI bands pass the
     // L-probe and grind full grid sweeps) may starve the true corner
